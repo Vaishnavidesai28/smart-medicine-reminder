@@ -1,0 +1,293 @@
+/* Smart Medicine Reminder - Healthcare Theme */
+:root {
+  --primary: #0d9488;
+  --primary-dark: #0f766e;
+  --secondary: #0284c7;
+  --success: #16a34a;
+  --danger: #dc2626;
+  --warning: #d97706;
+  --bg: #f0fdfa;
+  --card: #ffffff;
+  --text: #134e4a;
+  --muted: #5eead4;
+  --border: #99f6e4;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #f0fdfa 0%, #ecfeff 50%, #f0f9ff 100%);
+  min-height: 100vh;
+  color: #1e293b;
+}
+
+.navbar-brand {
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.navbar-health {
+  background: linear-gradient(90deg, var(--primary-dark), var(--primary)) !important;
+  box-shadow: 0 4px 14px rgba(13, 148, 136, 0.25);
+}
+
+.auth-wrapper {
+  min-height: calc(100vh - 56px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.auth-card {
+  background: var(--card);
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgba(13, 148, 136, 0.12);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  max-width: 440px;
+  width: 100%;
+}
+
+.auth-header {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+  padding: 2rem;
+  text-align: center;
+}
+
+.auth-header .icon {
+  font-size: 3rem;
+  margin-bottom: 0.5rem;
+}
+
+.auth-body {
+  padding: 2rem;
+}
+
+.stat-card {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  transition: transform 0.2s, box-shadow 0.2s;
+  height: 100%;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(13, 148, 136, 0.12);
+}
+
+.stat-card .stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.stat-card.primary .stat-icon { background: #ccfbf1; color: var(--primary); }
+.stat-card.success .stat-icon { background: #dcfce7; color: var(--success); }
+.stat-card.danger .stat-icon { background: #fee2e2; color: var(--danger); }
+.stat-card.info .stat-icon { background: #e0f2fe; color: var(--secondary); }
+
+.stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.stat-label {
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.dashboard-card {
+  background: var(--card);
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  margin-bottom: 1.5rem;
+}
+
+.dashboard-card .card-header {
+  background: transparent;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+  color: var(--primary-dark);
+  padding: 1rem 1.25rem;
+}
+
+.btn-health {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+}
+
+.btn-health:hover {
+  background: var(--primary-dark);
+  border-color: var(--primary-dark);
+  color: white;
+}
+
+.status-badge {
+  font-size: 0.75rem;
+  padding: 0.35em 0.65em;
+  border-radius: 20px;
+}
+
+.status-taken { background: #dcfce7; color: #166534; }
+.status-missed { background: #fee2e2; color: #991b1b; }
+.status-pending { background: #fef3c7; color: #92400e; }
+
+.prediction-card {
+  border-left: 4px solid var(--primary);
+}
+
+.prediction-adherent {
+  border-left-color: var(--success);
+  background: linear-gradient(90deg, #f0fdf4, white);
+}
+
+.prediction-non-adherent {
+  border-left-color: var(--danger);
+  background: linear-gradient(90deg, #fef2f2, white);
+}
+
+.footer-mini {
+  text-align: center;
+  color: #94a3b8;
+  font-size: 0.85rem;
+  padding: 2rem 0 1rem;
+}
+
+.table-health thead {
+  background: #ccfbf1;
+  color: var(--primary-dark);
+}
+
+.chart-container {
+  position: relative;
+  width: 100%;
+  height: 280px;
+  min-height: 220px;
+}
+
+.chart-container--sm {
+  height: 240px;
+  min-height: 200px;
+}
+
+.chart-container--lg {
+  height: 320px;
+  min-height: 280px;
+}
+
+/* Let Chart.js control canvas size — avoid CSS stretch blur */
+.chart-container canvas {
+  display: block;
+  max-width: 100%;
+}
+
+.page-title {
+  color: var(--primary-dark);
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 0.2rem rgba(13, 148, 136, 0.2);
+}
+
+/* Risk level badges */
+.risk-badge {
+  display: inline-block;
+  padding: 0.35em 0.85em;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.5px;
+}
+
+.risk-low {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.risk-medium {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+.risk-high {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+
+/* User profile */
+.profile-header {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+  border: none;
+}
+
+.profile-header .text-muted {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.profile-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: white;
+  color: var(--primary-dark);
+  font-size: 2rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+}
+
+.nav-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-right: 0.35rem;
+}
+
+.profile-nav-link {
+  font-weight: 600;
+}
+
+.profile-stats-list .list-group-item {
+  border-left: none;
+  border-right: none;
+  padding: 0.75rem 0;
+}
+
+@media print {
+  .navbar-health, .footer-mini, .btn, form { display: none !important; }
+  body { background: white; }
+  .dashboard-card { box-shadow: none; border: 1px solid #ccc; }
+}

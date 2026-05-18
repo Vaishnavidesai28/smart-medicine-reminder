@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Register - Smart Medicine Reminder{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="icon"><i class="bi bi-person-plus"></i></div>
+      <h4 class="mb-0">Create Account</h4>
+      <p class="mb-0 small opacity-75">Join the smart health platform</p>
+    </div>
+    <div class="auth-body">
+      <form method="POST" action="{{ url_for('register') }}">
+        <div class="mb-3">
+          <label class="form-label">Username</label>
+          <input type="text" name="username" class="form-control" required placeholder="Choose username">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Email</label>
+          <input type="email" name="email" class="form-control" required placeholder="your@email.com">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Age</label>
+          <input type="number" name="age" class="form-control" min="1" max="120" value="30" required>
+          <small class="text-muted">Used for ML adherence prediction</small>
+        </div>
+        <div class="mb-4">
+          <label class="form-label">Password</label>
+          <input type="password" name="password" class="form-control" required minlength="4" placeholder="Min 4 characters">
+        </div>
+        <button type="submit" class="btn btn-health w-100 mb-3">Register</button>
+        <p class="text-center mb-0 text-muted">
+          Already have an account? <a href="{{ url_for('login') }}">Login</a>
+        </p>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

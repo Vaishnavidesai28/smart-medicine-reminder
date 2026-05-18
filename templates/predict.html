@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}ML Prediction - Smart Medicine Reminder{% endblock %}
+
+{% block content %}
+<h2 class="page-title"><i class="bi bi-graph-up-arrow"></i> Adherence Prediction (ML)</h2>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="dashboard-card card">
+      <div class="card-header"><i class="bi bi-cpu"></i> Input Features</div>
+      <div class="card-body">
+        <p class="text-muted small">Features are extracted from your profile and medicine history automatically.</p>
+        <table class="table table-borderless mb-0">
+          <tr>
+            <td><i class="bi bi-person"></i> Age</td>
+            <td class="fw-bold">{{ features.age }} years</td>
+          </tr>
+          <tr>
+            <td><i class="bi bi-x-circle"></i> Missed Count (30 days)</td>
+            <td class="fw-bold">{{ features.missed_count }}</td>
+          </tr>
+          <tr>
+            <td><i class="bi bi-capsule"></i> Medicines Per Day</td>
+            <td class="fw-bold">{{ features.medicines_per_day }}</td>
+          </tr>
+          <tr>
+            <td><i class="bi bi-percent"></i> Adherence History</td>
+            <td class="fw-bold">{{ features.adherence_history }}%</td>
+          </tr>
+        </table>
+        <hr>
+        <form method="POST" action="{{ url_for('train_model_route') }}">
+          <button type="submit" class="btn btn-outline-primary w-100">
+            <i class="bi bi-arrow-repeat"></i> Retrain ML Model
+          </button>
+        </form>
+        <small class="text-muted d-block mt-2">Uses Random Forest Classifier (scikit-learn). Model saved as <code>ml/adherence_model.pkl</code></small>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="dashboard-card card prediction-card {% if result.prediction == 1 %}prediction-adherent{% else %}prediction-non-adherent{% endif %}">
+      <div class="card-header">
+        <i class="bi bi-robot"></i> Prediction Result
+      </div>
+      <div class="card-body text-center py-5">
+        {% if result.prediction == 1 %}
+        <i class="bi bi-emoji-smile display-1 text-success"></i>
+        {% else %}
+        <i class="bi bi-emoji-frown display-1 text-danger"></i>
+        {% endif %}
+        <h3 class="mt-3 mb-2">{{ result.label }}</h3>
+
+        <!-- Risk Level Badge -->
+        <div class="mb-3">
+          <span class="risk-badge risk-{{ result.risk.level|lower }} fs-5 px-4 py-2">
+            <i class="bi bi-shield-exclamation"></i> Risk Level: {{ result.risk.level }}
+          </span>
+        </div>
+        <p class="text-muted mb-3">{{ result.risk.description }}</p>
+
+        <p class="lead text-muted">Confidence: {{ result.confidence }}%</p>
+        <div class="progress mb-3" style="height: 24px;">
+          <div class="progress-bar {% if result.prediction == 1 %}bg-success{% else %}bg-danger{% endif %}"
+               style="width: {{ result.adherent_probability }}%">
+            Adherent Probability: {{ result.adherent_probability }}%
+          </div>
+        </div>
+        <p class="mb-0">
+          {% if result.prediction == 1 %}
+          <span class="text-success">You are likely following your medication schedule well. Keep it up!</span>
+          {% else %}
+          <span class="text-danger">Risk of non-adherence detected. Try to take medicines on time and mark them on the dashboard.</span>
+          {% endif %}
+        </p>
+      </div>
+    </div>
+
+    <div class="dashboard-card card mt-4">
+      
+      <div class="card-header"><i class="bi bi-info-circle"></i> How It Works (For Viva)</div>
+      <div class="card-body">
+        <ol class="mb-0">
+          <li><strong>Dataset:</strong> Sample CSV generated in <code>ml/adherence_dataset.csv</code></li>
+          <li><strong>Algorithm:</strong> Random Forest Classifier from scikit-learn</li>
+          <li><strong>Features:</strong> Age, missed count, medicines per day, adherence history %</li>
+          <li><strong>Output:</strong> Binary classification — Adherent (1) or Non-Adherent (0)</li>
+          <li><strong>Risk Level:</strong> Low / Medium / High based on ML prediction + adherence thresholds</li>
+          <li><strong>Persistence:</strong> Trained model saved and loaded from <code>.pkl</code> file</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

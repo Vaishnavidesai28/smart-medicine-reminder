@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block title %}Health Reports - Smart Medicine Reminder{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+  <h2 class="page-title mb-0"><i class="bi bi-file-earmark-medical"></i> Health Reports</h2>
+  <div class="d-flex gap-2 align-items-center">
+    <form method="GET" class="d-flex gap-2">
+      <select name="days" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value="7" {% if days == 7 %}selected{% endif %}>Last 7 days</option>
+        <option value="14" {% if days == 14 %}selected{% endif %}>Last 14 days</option>
+        <option value="30" {% if days == 30 %}selected{% endif %}>Last 30 days</option>
+        <option value="60" {% if days == 60 %}selected{% endif %}>Last 60 days</option>
+        <option value="90" {% if days == 90 %}selected{% endif %}>Last 90 days</option>
+      </select>
+    </form>
+    <button onclick="window.print()" class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-printer"></i> Print Report
+    </button>
+  </div>
+</div>
+
+<!-- Summary row -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card primary">
+      <div class="stat-icon"><i class="bi bi-percent"></i></div>
+      <div class="stat-value">{{ report.stats.percentage }}%</div>
+      <div class="stat-label">{{ days }}-Day Adherence</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card success">
+      <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
+      <div class="stat-value">{{ report.stats.taken }}</div>
+      <div class="stat-label">Doses Taken</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card danger">
+      <div class="stat-icon"><i class="bi bi-x-circle"></i></div>
+      <div class="stat-value">{{ report.stats.missed }}</div>
+      <div class="stat-label">Doses Missed</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card info">
+      <div class="stat-icon"><i class="bi bi-shield-exclamation"></i></div>
+      <div class="stat-value">
+        <span class="risk-badge risk-{{ ml_result.risk.level|lower }}">{{ ml_result.risk.level }}</span>
+      </div>
+      <div class="stat-label">AI Risk Level</div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-lg-8 mb-4">
+    <div class="dashboard-card card">
+      <div class="card-header"><i class="bi bi-graph-up"></i> Adherence Trend ({{ days }} days)</div>
+      <div class="card-body">
+        <div class="chart-container chart-container--lg">
+          <canvas id="trendChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4 mb-4">
+    <div class="dashboard-card card h-100">
+      <div class="card-header"><i class="bi bi-capsule"></i> Per-Medicine Adherence</div>
+      <div class="card-body p-0">
+        {% if report.med_breakdown %}
+        <div class="list-group list-group-flush">
+          {% for med in report.med_breakdown %}
+          <div class="list-group-item">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <strong>{{ med.name }}</strong>
+              <span class="badge bg-{% if med.percentage >= 80 %}success{% elif med.percentage >= 50 %}warning{% else %}danger{% endif %}">
+                {{ med.percentage }}%
+              </span>
+            </div>
+            <div class="progress" style="height: 6px;">
+              <div class="progress-bar bg-success" style="width: {{ med.percentage }}%"></div>
+            </div>
+            <small class="text-muted">{{ med.taken }}/{{ med.total }} taken &middot; {{ med.dosage }}</small>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted text-center py-4 mb-0">No medicine data yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Daily log table -->
+<div class="dashboard-card card">
+  <div class="card-header"><i class="bi bi-table"></i> Daily Intake Log</div>
+  <div class="card-body p-0">
+    {% if report.daily_records %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 table-health">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Taken</th>
+            <th>Missed</th>
+            <th>Pending</th>
+            <th>Total</th>
+            <th>Adherence %</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in report.daily_records %}
+          <tr>
+            <td>{{ row.date_str }}</td>
+            <td class="text-success">{{ row.taken }}</td>
+            <td class="text-danger">{{ row.missed }}</td>
+            <td class="text-warning">{{ row.pending }}</td>
+            <td>{{ row.total }}</td>
+            <td>
+              <span class="badge bg-{% if row.percentage >= 80 %}success{% elif row.percentage >= 50 %}warning{% else %}danger{% endif %}">
+                {{ row.percentage }}%
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-muted text-center py-4 mb-0">No history records. Load demo data from the dashboard.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const trendLabels = {{ report.labels | tojson }};
+  const trendData = {{ report.adherence_line | tojson }};
+
+  document.addEventListener('DOMContentLoaded', function () {
+    createSharpChart('trendChart', {
+      type: 'line',
+      data: {
+        labels: trendLabels,
+        datasets: [{
+          label: 'Daily Adherence %',
+          data: trendData,
+          borderColor: '#0d9488',
+          backgroundColor: 'rgba(13, 148, 136, 0.12)',
+          borderWidth: 2,
+          fill: true,
+          tension: 0.3,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          pointBackgroundColor: '#0d9488',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2
+        }]
+      },
+      options: {
+        scales: {
+          x: { grid: { display: false }, ticks: { maxRotation: 45, minRotation: 0, font: { size: 11 } } },
+          y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%', font: { size: 12 } } }
+        },
+        plugins: { legend: { display: false } }
+      }
+    });
+  });
+</script>
+{% endblock %}

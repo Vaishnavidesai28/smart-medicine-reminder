@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Smart Medicine Reminder{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+  <h2 class="page-title mb-0"><i class="bi bi-speedometer2"></i> Dashboard</h2>
+  <form method="POST" action="{{ url_for('seed_demo') }}" class="d-inline">
+    <button type="submit" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-database-add"></i> Load Demo Data
+    </button>
+  </form>
+</div>
+
+<!-- Stats cards -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card primary">
+      <div class="stat-icon"><i class="bi bi-percent"></i></div>
+      <div class="stat-value">{{ stats.percentage }}%</div>
+      <div class="stat-label">30-Day Adherence</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card success">
+      <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
+      <div class="stat-value">{{ stats.taken }}</div>
+      <div class="stat-label">Doses Taken</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card danger">
+      <div class="stat-icon"><i class="bi bi-x-circle"></i></div>
+      <div class="stat-value">{{ missed_count }}</div>
+      <div class="stat-label">Missed Today</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card info">
+      <div class="stat-icon"><i class="bi bi-capsule"></i></div>
+      <div class="stat-value">{{ today_meds|length }}</div>
+      <div class="stat-label">Today's Medicines</div>
+    </div>
+  </div>
+</div>
+
+{% if ml_result %}
+<div class="alert alert-{{ ml_result.risk.badge_class }} d-flex align-items-center mb-4" role="alert">
+  <i class="bi bi-robot fs-4 me-3"></i>
+  <div>
+    <strong>AI Risk Assessment:</strong>
+    <span class="risk-badge risk-{{ ml_result.risk.level|lower }} ms-1">{{ ml_result.risk.level }} Risk</span>
+    — {{ ml_result.label }} ({{ ml_result.confidence }}% confidence).
+    <a href="{{ url_for('predict_page') }}" class="alert-link">View details</a>
+  </div>
+</div>
+{% endif %}
+
+<div class="row">
+  <!-- Today's medicines -->
+  <div class="col-lg-7 mb-4">
+    <div class="dashboard-card card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-calendar-check"></i> Today's Medicines</span>
+        <a href="{{ url_for('add_medicine') }}" class="btn btn-sm btn-health">Add Medicine</a>
+      </div>
+      <div class="card-body p-0">
+        {% if today_meds %}
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 table-health">
+            <thead>
+              <tr>
+                <th>Medicine</th>
+                <th>Dosage</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in today_meds %}
+              <tr>
+                <td><strong>{{ item.medicine.name }}</strong></td>
+                <td>{{ item.medicine.dosage }}</td>
+                <td>{{ item.medicine.reminder_time }}</td>
+                <td>
+                  <span class="status-badge status-{{ item.status }}">{{ item.status|capitalize }}</span>
+                </td>
+                <td>
+                  {% if item.history_id and item.status == 'pending' %}
+                  <form method="POST" action="{{ url_for('mark_medicine', history_id=item.history_id, status='taken') }}" class="d-inline">
+                    <button class="btn btn-sm btn-success" title="Mark taken"><i class="bi bi-check"></i></button>
+                  </form>
+                  <form method="POST" action="{{ url_for('mark_medicine', history_id=item.history_id, status='missed') }}" class="d-inline">
+                    <button class="btn btn-sm btn-outline-danger" title="Mark missed"><i class="bi bi-x"></i></button>
+                  </form>
+                  {% elif item.status == 'taken' %}
+                  <i class="bi bi-check-circle-fill text-success"></i>
+                  {% elif item.status == 'missed' %}
+                  <i class="bi bi-x-circle-fill text-danger"></i>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center py-4 mb-0">No medicines scheduled. <a href="{{ url_for('add_medicine') }}">Add your first medicine</a> or load demo data.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="col-lg-5 mb-4">
+    <div class="dashboard-card card h-100">
+      <div class="card-header"><i class="bi bi-bar-chart"></i> Weekly Adherence Chart</div>
+      <div class="card-body">
+        <div class="chart-container">
+          <canvas id="adherenceChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Adherence pie chart -->
+<div class="row">
+  <div class="col-md-6 mb-4">
+    <div class="dashboard-card card">
+      <div class="card-header"><i class="bi bi-pie-chart"></i> Adherence Breakdown (30 days)</div>
+      <div class="card-body">
+        <div class="chart-container chart-container--sm">
+          <canvas id="pieChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6 mb-4">
+    <div class="dashboard-card card">
+      <div class="card-header"><i class="bi bi-lightbulb"></i> Quick Tips</div>
+      <div class="card-body">
+        <ul class="list-unstyled mb-0">
+          <li class="mb-2"><i class="bi bi-bell text-primary"></i> Desktop reminders run every minute in the background.</li>
+          <li class="mb-2"><i class="bi bi-check2 text-success"></i> Mark medicines as taken to improve adherence score.</li>
+          <li class="mb-2"><i class="bi bi-graph-up text-info"></i> Visit <a href="{{ url_for('predict_page') }}">ML Prediction</a> to check adherence risk.</li>
+          <li><i class="bi bi-clock text-warning"></i> Set reminder times in 24-hour format (e.g. 08:00).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const chartLabels = {{ chart.labels | tojson }};
+  const takenData = {{ chart.taken | tojson }};
+  const missedData = {{ chart.missed | tojson }};
+
+  document.addEventListener('DOMContentLoaded', function () {
+    createSharpChart('adherenceChart', {
+      type: 'bar',
+      data: {
+        labels: chartLabels,
+        datasets: [
+          { label: 'Taken', data: takenData, backgroundColor: 'rgba(22, 163, 74, 0.85)', borderRadius: 6, borderWidth: 0 },
+          { label: 'Missed', data: missedData, backgroundColor: 'rgba(220, 38, 38, 0.85)', borderRadius: 6, borderWidth: 0 }
+        ]
+      },
+      options: {
+        scales: {
+          x: { grid: { display: false } },
+          y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 12 } } }
+        },
+        plugins: { legend: { labels: { font: { size: 12 } } } }
+      }
+    });
+
+    createSharpChart('pieChart', {
+      type: 'doughnut',
+      data: {
+        labels: ['Taken', 'Missed', 'Pending'],
+        datasets: [{
+          data: [{{ stats.taken }}, {{ stats.missed }}, {{ stats.pending }}],
+          backgroundColor: ['#16a34a', '#dc2626', '#d97706'],
+          borderWidth: 2,
+          borderColor: '#ffffff'
+        }]
+      },
+      options: {
+        plugins: { legend: { position: 'bottom', labels: { font: { size: 12 }, padding: 16 } } }
+      }
+    });
+  });
+</script>
+{% endblock %}

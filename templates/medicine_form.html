@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Medicine - Smart Medicine Reminder{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <h2 class="page-title"><i class="bi bi-capsule"></i> {{ action }} Medicine</h2>
+    <div class="dashboard-card card">
+      <div class="card-body p-4">
+        <form method="POST">
+          
+          <div class="mb-3">
+            <label class="form-label">Medicine Name *</label>
+            <input type="text" name="name" class="form-control" required
+                   value="{{ medicine.name if medicine else '' }}" placeholder="e.g. Paracetamol">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Dosage *</label>
+            <input type="text" name="dosage" class="form-control" required
+                   value="{{ medicine.dosage if medicine else '' }}" placeholder="e.g. 500mg">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Reminder Time (24h) *</label>
+            <input type="time" name="reminder_time" class="form-control" required
+                   value="{{ medicine.reminder_time if medicine else '08:00' }}">
+            <small class="text-muted">Desktop notification will appear at this time daily</small>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Notes</label>
+            <textarea name="notes" class="form-control" rows="2" placeholder="e.g. Take after food">{{ medicine.notes if medicine else '' }}</textarea>
+          </div>
+          {% if medicine %}
+          <div class="mb-3 form-check">
+            <input type="checkbox" name="is_active" class="form-check-input" id="isActive" {% if medicine.is_active %}checked{% endif %}>
+            <label class="form-check-label" for="isActive">Active (include in reminders)</label>
+          </div>
+          {% endif %}
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-health">{{ action }} Medicine</button>
+            <a href="{{ url_for('medicines') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
